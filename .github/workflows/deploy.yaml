@@ -20,7 +20,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions-role
+          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions
           aws-region: us-east-1
 
       - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
@@ -39,7 +39,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions-role
+          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions
           aws-region: us-east-1
 
       - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
@@ -58,7 +58,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions-role
+          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions
           aws-region: us-east-1
 
       - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
