@@ -1,0 +1,65 @@
+name: Terraform Deployment
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    environment: dev
+    strategy:
+      matrix:
+        environment: [dev]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v3
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions-role
+          aws-region: us-east-1
+
+      - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
+      - run: terraform apply -auto-approve -var="environment=${{ matrix.environment }}"
+
+  stage:
+    needs: dev
+    runs-on: ubuntu-latest
+    environment: stage
+    strategy:
+      matrix:
+        environment: [stage]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v3
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions-role
+          aws-region: us-east-1
+
+      - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
+      - run: terraform apply -auto-approve -var="environment=${{ matrix.environment }}"
+
+  prod:
+    needs: stage
+    runs-on: ubuntu-latest
+    environment: prod
+    strategy:
+      matrix:
+        environment: [prod]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v3
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions-role
+          aws-region: us-east-1
+
+      - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
+      - run: terraform apply -auto-approve -var="environment=${{ matrix.environment }}"
