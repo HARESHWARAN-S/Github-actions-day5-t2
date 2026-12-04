@@ -21,6 +21,6 @@ variable "environment" {
 }
 
 resource "aws_s3_bucket" "demo" {
-  bucket = "haresh-githubactions-${var.environment}"
+  bucket = "haresh-githubaction-${var.environment}"
 }
 
