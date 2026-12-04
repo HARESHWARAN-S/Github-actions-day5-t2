@@ -1,6 +1,7 @@
 name: Terraform Deployment
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,14 +12,11 @@ jobs:
   dev:
     runs-on: ubuntu-latest
     environment: dev
-    strategy:
-      matrix:
-        environment: [dev]
     steps:
       - uses: actions/checkout@v6
       - uses: hashicorp/setup-terraform@v3
 
-      - name: Debug OIDC claims
+      - name: Debug OIDC claims (remove later)
         run: |
           TOKEN=$(curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
@@ -35,16 +33,13 @@ jobs:
           role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions
           aws-region: us-east-1
 
-      - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
-      - run: terraform apply -auto-approve -var="environment=${{ matrix.environment }}"
+      - run: terraform init -reconfigure -backend-config="key=dev/terraform.tfstate"
+      - run: terraform apply -auto-approve -var="environment=dev"
 
   stage:
     needs: dev
     runs-on: ubuntu-latest
     environment: stage
-    strategy:
-      matrix:
-        environment: [stage]
     steps:
       - uses: actions/checkout@v6
       - uses: hashicorp/setup-terraform@v3
@@ -54,16 +49,13 @@ jobs:
           role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions
           aws-region: us-east-1
 
-      - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
-      - run: terraform apply -auto-approve -var="environment=${{ matrix.environment }}"
+      - run: terraform init -reconfigure -backend-config="key=stage/terraform.tfstate"
+      - run: terraform apply -auto-approve -var="environment=stage"
 
   prod:
     needs: stage
     runs-on: ubuntu-latest
     environment: prod
-    strategy:
-      matrix:
-        environment: [prod]
     steps:
       - uses: actions/checkout@v6
       - uses: hashicorp/setup-terraform@v3
@@ -73,5 +65,5 @@ jobs:
           role-to-assume: arn:aws:iam::590852515231:role/haresh-github-actions
           aws-region: us-east-1
 
-      - run: terraform init -reconfigure -backend-config="key=${{ matrix.environment }}/terraform.tfstate"
-      - run: terraform apply -auto-approve -var="environment=${{ matrix.environment }}"
+      - run: terraform init -reconfigure -backend-config="key=prod/terraform.tfstate"
+      - run: terraform apply -auto-approve -var="environment=prod"
